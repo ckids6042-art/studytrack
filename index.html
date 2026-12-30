@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172554">
+  <title>StudyTrack — Study Task Manager</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #15803d;
+      --red: #dc2626;
+      --shadow: 0 12px 35px rgba(15, 23, 42, .07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    header {
+      background: #172554;
+      color: white;
+      padding: 28px 18px 54px;
+    }
+    .header-inner, main {
+      width: min(760px, calc(100% - 28px));
+      margin: 0 auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -.03em;
+    }
+    .brand-icon {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.14);
+      font-size: 1.25rem;
+    }
+    header p { color: #dbeafe; margin: 8px 0 0 52px; }
+    main { margin-top: -30px; padding-bottom: 40px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; }
+    h2 { margin: 0 0 16px; font-size: 1.08rem; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-weight: 650;
+      font-size: .9rem;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--text);
+      background: white;
+    }
+    input:focus, select:focus, button:focus-visible {
+      outline: 3px solid rgba(37,99,235,.2);
+      border-color: var(--blue);
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 10px 15px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary { background: var(--blue); color: white; }
+    .primary:hover { background: var(--blue-dark); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+    .filter {
+      background: #eff6ff;
+      color: #1e40af;
+      min-height: 36px;
+      padding: 7px 12px;
+      font-size: .9rem;
+    }
+    .filter[aria-pressed="true"] { background: #1d4ed8; color: white; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .stat strong { display: block; font-size: 1.35rem; }
+    .stat span { color: var(--muted); font-size: .82rem; }
+    .task-list { display: grid; gap: 10px; }
+    .task {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .task input[type="checkbox"] {
+      width: 20px; height: 20px; min-height: auto;
+      margin: 3px 0 0; accent-color: var(--green);
+    }
+    .task-title { font-weight: 700; overflow-wrap: anywhere; }
+    .task.done .task-title { color: var(--muted); text-decoration: line-through; }
+    .meta { color: var(--muted); font-size: .84rem; margin-top: 3px; }
+    .tag {
+      display: inline-block;
+      margin-left: 6px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: .75rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .delete {
+      color: var(--red);
+      background: #fef2f2;
+      min-height: 34px;
+      padding: 5px 9px;
+      font-size: .85rem;
+    }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 26px 10px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+    .notice { color: var(--muted); font-size: .82rem; margin: 12px 2px 0; }
+    footer { color: var(--muted); text-align: center; font-size: .82rem; padding: 4px 12px 24px; }
+    @media (max-width: 520px) {
+      .panel { padding: 17px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+      .task { grid-template-columns: auto 1fr; }
+      .delete { grid-column: 2; justify-self: start; }
+      header { padding-bottom: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon">✓</span> StudyTrack</div>
+      <p>A simple place to organize your study tasks.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="add-heading">
+      <h1 id="add-heading">Add a study task</h1>
+      <form id="task-form">
+        <div class="form-grid" style="margin-top:16px">
+          <div class="full">
+            <label for="title">Task name</label>
+            <input id="title" name="title" maxlength="100" placeholder="e.g. Review biology notes" required>
+          </div>
+          <div>
+            <label for="subject">Subject</label>
+            <input id="subject" name="subject" maxlength="50" placeholder="e.g. Biology" required>
+          </div>
+          <div>
+            <label for="due">Due date (optional)</label>
+            <input id="due" name="due" type="date">
+          </div>
+          <div class="full">
+            <button class="primary" type="submit">＋ Add task</button>
+          </div>
+        </div>
+      </form>
+      <p class="notice">Your tasks are saved in this browser on this device.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="tasks-heading">
+      <div class="toolbar">
+        <h2 id="tasks-heading">My tasks</h2>
+        <div class="filters" aria-label="Filter tasks">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
+          <button class="filter" type="button" data-filter="done" aria-pressed="false">Completed</button>
+        </div>
+      </div>
+
+      <div class="summary" aria-live="polite">
+        <div class="stat"><strong id="total-count">0</strong><span>Total tasks</span></div>
+        <div class="stat"><strong id="active-count">0</strong><span>Active</span></div>
+        <div class="stat"><strong id="done-count">0</strong><span>Completed</span></div>
+      </div>
+
+      <div id="task-list" class="task-list">
+        <div class="empty">No tasks yet. Add your first study task above.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>StudyTrack · A simple open-source study planner</footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "studytrack.tasks.v1";
+      const form = document.getElementById("task-form");
+      const list = document.getElementById("task-list");
+      const filterButtons = [...document.querySelectorAll("[data-filter]")];
+      let currentFilter = "all";
+      let tasks = loadTasks();
+
+      function loadTasks() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(value) ? value.filter(task =>
+            task && typeof task.id === "string" &&
+            typeof task.title === "string" &&
+            typeof task.subject === "string"
+          ) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        } catch {
+          alert("This browser could not save your tasks. Check available storage space or browser settings.");
+        }
+      }
+
+      function makeElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function render() {
+        const completed = tasks.filter(task => task.done).length;
+        document.getElementById("total-count").textContent = tasks.length;
+        document.getElementById("active-count").textContent = tasks.length - completed;
+        document.getElementById("done-count").textContent = completed;
+
+        filterButtons.forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.filter === currentFilter));
+        });
+
+        const visibleTasks = tasks.filter(task =>
+          currentFilter === "all" ||
+          (currentFilter === "active" && !task.done) ||
+          (currentFilter === "done" && task.done)
+        );
+
+        list.replaceChildren();
+        if (visibleTasks.length === 0) {
+          const message = currentFilter === "active" ? "No active tasks." :
+            currentFilter === "done" ? "No completed tasks yet." :
+            "No tasks yet. Add your first study task above.";
+          list.append(makeElement("div", "empty", message));
+          return;
+        }
+
+        visibleTasks.sort((a, b) => Number(a.done) - Number(b.done));
+        visibleTasks.forEach(task => {
+          const row = makeElement("article", `task${task.done ? " done" : ""}`);
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = Boolean(task.done);
+          checkbox.setAttribute("aria-label", `Mark ${task.title} as ${task.done ? "active" : "completed"}`);
+          checkbox.addEventListener("change", () => {
+            task.done = checkbox.checked;
+            saveTasks();
+            render();
+          });
+
+          const content = makeElement("div");
+          content.append(makeElement("div", "task-title", task.title));
+          const meta = makeElement("div", "meta", task.subject);
+          if (task.due) {
+            const date = new Date(`${task.due}T00:00:00`);
+            const dateText = date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+            meta.append(document.createTextNode(` · Due ${dateText}`));
+          }
+          meta.append(makeElement("span", "tag", task.done ? "Completed" : "In progress"));
+          content.append(meta);
+
+          const remove = makeElement("button", "delete", "Delete");
+          remove.type = "button";
+          remove.addEventListener("click", () => {
+            if (confirm(`Delete "${task.title}"?`)) {
+              tasks = tasks.filter(item => item.id !== task.id);
+              saveTasks();
+              render();
+            }
+          });
+
+          row.append(checkbox, content, remove);
+          list.append(row);
+        });
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const title = document.getElementById("title").value.trim();
+        const subject = document.getElementById("subject").value.trim();
+        const due = document.getElementById("due").value;
+        if (!title || !subject) return;
+
+        tasks.push({
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          title, subject, due, done: false
+        });
+        saveTasks();
+        form.reset();
+        document.getElementById("title").focus();
+        currentFilter = "all";
+        render();
+      });
+
+      filterButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          currentFilter = button.dataset.filter;
+          render();
+        });
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
